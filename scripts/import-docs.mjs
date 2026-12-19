@@ -50,6 +50,7 @@ const pages = {
   'docs/hardware/sim-bringup.md': 'developers/sim-bringup',
   'docs/testing/index.md': 'developers/testing',
   'docs/SENSORS.md': 'core/sensors',
+  'docs/EXTERNAL_SOURCES.md': 'core/external-sources',
   'docs/FEEDING.md': 'core/feeding',
   'docs/ANALYSIS.md': 'core/analysis',
   'docs/MAINTENANCE.md': 'core/maintenance',

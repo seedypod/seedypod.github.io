@@ -33,8 +33,13 @@ have to dig a URL out of Discord's or Slack's settings first.
   which has no such link, the owner types the topic. Core publishes JSON to
   the server root, `https://ntfy.sh` unless the owner runs their own.
 - **Webhook.** A URL and a format: plain JSON (`\{ event, at, unit, title,
-message, priority, data \}`), Discord or Slack. A JSON body can be signed
+emoji, message, priority, data \}`), Discord or Slack. A JSON body can be signed
   with HMAC-SHA256 in `X-Seedypod-Signature: sha256=<hex>`.
+
+Each event leads with **one emoji** for what happened (`emojiFor` in
+`targets.ts`): inline before the title on Discord and Slack, as an ntfy
+shortcode tag, which the app shows in front of the title, and in its own
+`emoji` field in JSON, so `title` stays the plain string automations match on.
 
 **Event groups**, each a switch: Problems (`alerts`), Reminders, Autopilot
 on by default; Watering and Lights off by default, since they send several a
@@ -96,4 +101,4 @@ saved, and only once they pick one.
 
 **Sources:** [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [ADR 0013: Core-level MQTT bridge for Home Assistant](/developers/adr/0013-ha-bridge/) · [ADR 0023: HomeKit](/developers/adr/0023-homekit/) · [ntfy: publishing](https://docs.ntfy.sh/publish/) · [ntfy: phone apps and ntfy:// links](https://docs.ntfy.sh/subscribe/phone/)
 
-**Imported from** [`docs/adr/0032-outbound-notifications.md`](https://github.com/seedypod/core/blob/db1f19681376b75fb6987923c808f28f069efded/docs/adr/0032-outbound-notifications.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/adr/0032-outbound-notifications.md`](https://github.com/seedypod/core/blob/affab85e6a0ade3447a5349967ddfac7aabca8e7/docs/adr/0032-outbound-notifications.md) in seedypod/core. Edit it there, not here.
