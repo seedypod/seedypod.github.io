@@ -8,6 +8,7 @@ export default {
   autopilot: 'Autopilot',
   'grow-cycle': 'Grow cycle and pods',
   sensors: 'Adding a probe',
+  'external-sources': 'External sources',
   feeding: 'Feeding and water quality',
   analysis: 'Capture analysis',
   '-- connect': { type: 'separator', title: 'Connect' },

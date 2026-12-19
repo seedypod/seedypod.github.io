@@ -31,4 +31,6 @@ export default {
   '0030-grow-protocols': '0030 Grow protocols',
   '0031-shared-pod-codes': '0031 Shared pod codes',
   '0032-outbound-notifications': '0032 Outbound notifications',
+  '0033-external-readings': '0033 Readings from external sources',
+  '0034-events': '0034 Events for charts',
 }
