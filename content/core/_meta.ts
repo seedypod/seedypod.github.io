@@ -2,6 +2,7 @@ export default {
   index: 'Overview',
   '-- setup': { type: 'separator', title: 'Set up' },
   installation: 'Install',
+  'studio-camera': 'Gardyn Studio camera',
   '-- use': { type: 'separator', title: 'Use the web UI' },
   'web-ui': 'Web UI tour',
   schedules: 'Schedules',
