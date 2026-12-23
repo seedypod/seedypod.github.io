@@ -1,0 +1,78 @@
+---
+title: 'Gardyn Studio camera'
+description: 'Check the single USB camera on a Gardyn Studio, identify a missing camera alert and test the proposed portrait setting.'
+keywords: ['Studio 2.0', 'camera_missing', 'one camera', 'rotate', 'portrait', 'USB']
+---
+
+import { Callout } from 'nextra/components'
+
+# Gardyn Studio camera
+
+A Gardyn Studio 2.0 can have one camera plugged directly into the Pi. On that
+setup, **upper** is the name for the only camera. If a Gardyn Home normally has
+two cameras and only one appears, follow [the two-camera checks](/core/maintenance/#check-which-camera-is-which)
+before changing its configuration.
+
+<Callout type="warning">
+  Automatic naming for the direct USB port, a single camera card and photo rotation are proposed in
+  [core PR #348](https://github.com/seedypod/core/pull/348). The contributor tested a related build
+  on a Studio 2.0. This seedypod branch still needs hardware verification. Older versions of `hald`
+  reject the `rotate` setting.
+</Callout>
+
+## Check what the Pi sees
+
+Run these commands on the Pi that runs `hald`.
+
+```sh
+hald --list-cameras
+ls -l /dev/seedypod/
+hald --config /etc/seedypod/hal.toml --check
+```
+
+- **USB detection.** Look for one capture device in the first command's output.
+  The contributor saw `/dev/video0` on port `1-1:1.0`. The device number can change
+  after a reboot. An empty list means the Pi hasn't detected a camera.
+- **Camera name.** Look for `camera-upper` in the second command's output.
+  The `default_assignment` in the first command is only a suggestion. If the
+  link is missing, follow [Camera names](/developers/hal/#camera-names) to pin
+  `upper` to the port you actually saw. For example, `hald --camera-rules upper=1-1:1.0`
+  prints the rule for that direct connection.
+- **Configuration.** The `cameras` list from `--check` shows what the daemon is
+  configured to offer. With no explicit camera entries it defaults to both names.
+  On [core before #348](https://github.com/seedypod/core/blob/6d807af72c53d8f08c137ff2aa66a856ed890161/src/camera/captures.ts),
+  the timelapse loop still asks for both. A `camera_missing` alert naming
+  **lower** can therefore appear even when **upper** takes good photos.
+
+## Test the proposed one-camera setup
+
+Use this example only with a build of both `hald` and core that includes
+[the Studio changes](https://github.com/seedypod/core/blob/c3820f54506c47d852efea97c8705d9294c1be50/docs/hardware/hal.md#camera-names).
+Back up `/etc/seedypod/hal.toml`. Keep the rest of the file and replace its
+camera entries with a single block. If there are no camera entries, append
+the block at the end.
+
+```toml
+[[camera]]
+name = "upper"
+device = "/dev/seedypod/camera-upper"
+fallback = "/dev/video0"
+rotate = 90
+```
+
+`rotate` turns saved photos clockwise, including full-size pod-ID photos.
+Choose `0` for an upright camera or `90`, `180` or `270` to correct its orientation.
+
+1. Run `hald --config /etc/seedypod/hal.toml --check` again. Look for
+   `"ok": true` and `"cameras": ["upper"]`. If validation fails, restore the
+   previous file before restarting.
+2. Restart `hald` on the Pi, then `seedypod-core` on the machine that runs core.
+3. Open [Cameras](/core/web-ui/#cameras). Look for one card and a **Capture**
+   button. Take a still and check that the entire portrait fits. If **upper**
+   fails, check the camera name and [daemon log](/core/debugging/).
+4. If Apple Home still shows a lower camera, turn HomeKit off and back on in
+   **Settings** to refresh the accessory list.
+
+The proposed change covers the Cameras page and scheduled stills. Analysis
+can still list both cameras, and a pod-code read can log a failed request for
+the absent lower camera.
