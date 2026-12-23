@@ -37,8 +37,16 @@ for (const route of pages)
 test('all internal links and fragments resolve', async ({ page, request }) => {
   test.setTimeout(120000)
   const links = new Set<string>()
+  // A page can have dozens of fragment links. Read its targets once during the walk.
+  const targets = new Map<string, Set<string>>()
+  async function visit(route: string) {
+    expect((await page.goto(route))?.status(), route).toBe(200)
+    const ids = new Set(await page.locator('[id]').evaluateAll((nodes) => nodes.map((n) => n.id)))
+    targets.set(route, ids)
+    return ids
+  }
   for (const route of pages.filter(walked)) {
-    await page.goto(route)
+    await visit(route)
     for (const h of await page
       .locator('a[href]')
       .evaluateAll((es) => es.map((e) => (e as HTMLAnchorElement).getAttribute('href')!))) {
@@ -48,14 +56,11 @@ test('all internal links and fragments resolve', async ({ page, request }) => {
   }
   for (const href of links) {
     const [p, fragment] = href.split('#')
-    const response = await request.get(p)
-    expect(response.status(), href).toBe(200)
     if (fragment) {
-      await page.goto(href)
-      expect(
-        await page.evaluate((id) => !!document.getElementById(decodeURIComponent(id)), fragment),
-        href,
-      ).toBe(true)
+      const ids = targets.get(p) ?? (await visit(p))
+      expect(ids.has(decodeURIComponent(fragment)), href).toBe(true)
+    } else if (!targets.has(p)) {
+      expect((await request.get(p)).status(), href).toBe(200)
     }
   }
 })
