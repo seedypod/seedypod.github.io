@@ -33,4 +33,6 @@ export default {
   '0032-outbound-notifications': '0032 Outbound notifications',
   '0033-external-readings': '0033 Readings from external sources',
   '0034-events': '0034 Events for charts',
+  '0035-pump-run-hints': '0035 Telling a source when the pump runs',
+  '0036-top-off-detection': '0036 Recognising a top-off in the EC readings',
 }

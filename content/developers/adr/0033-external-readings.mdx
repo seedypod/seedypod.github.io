@@ -21,7 +21,7 @@ without soldering next to the water (ADR 0025). ADR 0025 answered that with a
 second `hald` that speaks the HAL contract to the unit's broker, which core
 merges behind `HalClient`. None of it was built.
 
-The pH and EC box is now its own product, [seedypod/sensors](https://github.com/seedypod/sensors),
+The pH and EC box is now its own product, [seedypod/sensorpod](https://github.com/seedypod/sensorpod),
 useful with or without seedypod. It shouldn't have to speak core's HAL
 contract, and core shouldn't care what kind of device the readings come from:
 that box, an ESPHome sensor, a Home Assistant automation or `curl`.
@@ -102,6 +102,10 @@ The LAN trust model of ADR 0012. Tokens travel in clear over plain HTTP, like
 the analysis ingest token and Home Assistant's broker password. Nothing on the
 pump's safety path reads an external reading: `PumpGuard` and the dry-run
 guard use the unit's own sensors.
+
+The unit never contacts a source, with one exception added later:
+[ADR 0035](/developers/adr/0035-pump-run-hints/) tells a source that asked when the pump
+runs, at the address its batch came from.
 
 ## Consequences
 
@@ -207,12 +211,12 @@ Decided in review (2026-12-18):
    calibration; tests with `SimHal`.
 4. Sensors screen: the External sources section.
 5. Update [Adding a probe](/core/sensors/) with external sources.
-6. A real post from seedypod/sensors, then mark this ADR accepted.
+6. A real post from seedypod/sensorpod, then mark this ADR accepted.
 
 **Authors**: @ng
 
 ---
 
-**Sources:** [ADR 0025: Accessory sensor nodes (superseded)](/developers/adr/0025-accessory-sensor-nodes/) · [ADR 0018: Runtime sensor inventory](/developers/adr/0018-runtime-sensor-inventory/) · [ADR 0019: Pluggable capture analysis (the off-device ingest precedent)](/developers/adr/0019-pluggable-capture-analysis/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [seedypod/sensors: the standalone pH and EC box](https://github.com/seedypod/sensors)
+**Sources:** [ADR 0025: Accessory sensor nodes (superseded)](/developers/adr/0025-accessory-sensor-nodes/) · [ADR 0018: Runtime sensor inventory](/developers/adr/0018-runtime-sensor-inventory/) · [ADR 0019: Pluggable capture analysis (the off-device ingest precedent)](/developers/adr/0019-pluggable-capture-analysis/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [seedypod/sensorpod: the standalone pH and EC box](https://github.com/seedypod/sensorpod)
 
-**Imported from** [`docs/adr/0033-external-readings.md`](https://github.com/seedypod/core/blob/affab85e6a0ade3447a5349967ddfac7aabca8e7/docs/adr/0033-external-readings.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/adr/0033-external-readings.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/adr/0033-external-readings.md) in seedypod/core. Edit it there, not here.

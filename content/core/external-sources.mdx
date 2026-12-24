@@ -1,6 +1,6 @@
 ---
 title: 'External sources'
-description: "Readings from a device off the unit: what an external source is, the Sensors screen's list and dialogs step by step, how a device posts pH, EC and water temperature with its token, how long a reading counts, the chart against the light and pump, connecting the seedypod sensors box, and what to check when nothing arrives."
+description: "Readings from a device off the unit: what an external source is, the Sensors screen's list and dialogs step by step, how a device posts pH, EC and water temperature with its token, how long a reading counts, the chart against the light and pump, connecting the sensorpod box, and what to check when nothing arrives."
 ---
 
 import { Callout } from 'nextra/components'
@@ -19,7 +19,7 @@ screen, in the history, to Autopilot rules and in the API.
 This page covers the whole of it: [when to use one](#when-to-use-one),
 [how it works](#how-it-works), [the screen](#the-screen-step-by-step),
 [what a device sends](#post-readings),
-[the seedypod sensors box](#connect-the-seedypod-sensors-box) and
+[the sensorpod box](#connect-the-sensorpod-box) and
 [troubleshooting](#troubleshooting).
 
 ## When to use one
@@ -30,8 +30,9 @@ This page covers the whole of it: [when to use one](#when-to-use-one),
 - **The probe is already on something else:** an ESPHome sensor, a Home
   Assistant automation, another controller. Anything that can make an HTTP
   request can be a source.
-- **You want the reference device.** [seedypod/sensors](https://github.com/seedypod/sensors)
+- **You want the reference device.** [seedypod/sensorpod](https://github.com/seedypod/sensorpod)
   is a standalone pH and EC box that posts here and also works by itself.
+  Its [demo](https://sensorpod.vercel.app) is its page on a made-up tank.
 
 Wire the probe to the unit instead (steps 1 to 4 above) when the Pi's header
 is free and you want the unit to calibrate it, publish it to Home Assistant
@@ -42,7 +43,9 @@ and keep reading it with the network down.
 1. **You register the device** on the Sensors screen and give it a name. The
    unit makes a token for it and shows it once.
 2. **You put the unit's address and the token into the device.** From then on
-   the unit never contacts the device: the device does all the talking.
+   the device does the talking. The unit contacts it for one thing only, and
+   only if the device asked: to say that the pump is running
+   ([below](#be-told-when-the-pump-runs)).
 3. **The device posts its readings** to `POST /api/readings` on its own
    schedule, with the token in an `Authorization: Bearer` header. The token
    says which source is posting; nothing else in the request does.
@@ -55,6 +58,8 @@ and keep reading it with the network down.
    on its last value.
 6. **The device can ask** `GET /api/events` when the light was on and the
    pump ran, with the same token, to draw them behind its own charts.
+7. **The device can ask to be told when the pump runs**, so it can read
+   faster while a watering stirs the tank.
 
 The unit keeps only a hash of the token, so it can check one but never show
 it again. Each source has its own, so one device can be cut off without
@@ -96,13 +101,14 @@ see a token again and none to make a new one for the same source.
 
 Each source is a row:
 
-| Part of the row | What it says                                                                                                                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Name            | The name you gave it                                                                                                                                                                      |
-| Under the name  | What the device says it is and how often it reads ("seedypod-sensors 0.1.0 · every 60 s"), once it has posted                                                                             |
-| **Calibrated:** | The day the device says each probe was last calibrated, if it sends that                                                                                                                  |
-| Quantities      | What it provides (pH, EC, water temperature), each with its current value while one is on screen. "No reading taken from it yet" when it has posted and every reading was refused         |
-| State           | **posting** with how long ago, in green; **quiet since** a time, in amber, once its last post is older than its readings stay current; **never posted**; or **revoked** with how long ago |
+| Part of the row                 | What it says                                                                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name                            | The name you gave it                                                                                                                                                                      |
+| Under the name                  | What the device says it is and how often it reads ("seedypod-sensors 0.1.0 · every 60 s"), once it has posted                                                                             |
+| **Calibrated:**                 | The day the device says each probe was last calibrated, if it sends that                                                                                                                  |
+| **Told when the pump runs, at** | The address and port the unit tells it at, if the device asked; and why the last message didn't arrive, when it didn't                                                                    |
+| Quantities                      | What it provides (pH, EC, water temperature), each with its current value while one is on screen. "No reading taken from it yet" when it has posted and every reading was refused         |
+| State                           | **posting** with how long ago, in green; **quiet since** a time, in amber, once its last post is older than its readings stay current; **never posted**; or **revoked** with how long ago |
 
 A reading that comes from a source says so on its sensor tile, higher up the
 screen: "from Tank probe".
@@ -147,6 +153,7 @@ refuses the batch.
 | `ts`                | When it was read: ISO 8601 with an offset (`Z` or `+01:00`). Required.                                                                                                                                   |
 | `source.model`      | Optional. What the device is; shown in the list.                                                                                                                                                         |
 | `source.interval_s` | Optional. How often the device reads, in seconds. Default 60.                                                                                                                                            |
+| `source.boost_port` | Optional. The port the device takes `POST /api/boost` on, 1 to 65535: [it is then told when the pump runs](#be-told-when-the-pump-runs).                                                                 |
 | `calibrated`        | Optional. When each probe was last calibrated, by sensor.                                                                                                                                                |
 
 Limits: 1,000 readings or 1 MB per request. A reading more than 5 minutes
@@ -195,6 +202,30 @@ or 7d), with the hours the light was on shaded behind it, fainter while it was
 dimmed, and each pump run marked along the bottom. pH climbs through the lit
 day and steps when the pump runs; the shading shows which is which.
 
+The same chart is at the bottom of **Water**, under **Water quality**, with
+that page's ranges (24h, 7d or 30d), so a watering can be read against what
+it did to the water. It isn't there until a source has posted pH or EC.
+
+At the top of **Water**, the tank's chart has a lane for pH under its time
+axis while a pH reading is current: the line over the same hours as the
+level above it, so a top-up or a pump run lines up with what it did to the
+pH, over a band for the target of 5.5 to 6.5. The words beside it give the pH
+now and turn amber when it is above or below that. The lane's scale is fixed
+at 4 to 8; a reading further out sits on its edge. On
+every page, the sidebar has a line for each of pH and EC with an arrow for
+which way it has gone over the last hour: rising, falling, or steady when it
+moved less than 0.05 pH or 0.025 mS/cm. The arrow appears once there are 15
+minutes of readings.
+
+**A top-off isn't a trend.** When plain water goes in, EC falls in a step.
+The unit recognises a fall of 8 % (at least 0.1 mS/cm) from the readings just
+before it, and while the tank mixes the pH and EC lines say "Top-off
+detected, settling" in place of the arrow. Water says so above the chart,
+with the EC before and after. Once the readings have held steady for 10
+minutes (45 at most), the arrow comes back, measured from there and never
+across the step. The top-off goes into the tank log by itself, marked
+**detected** ([Feeding](/core/feeding/#top-offs-the-unit-sees-by-itself)).
+
 The shading is what the unit saw the light and pump do, not what the schedule
 said. So:
 
@@ -236,16 +267,18 @@ curl 'http://seedypod.local/api/events?from=2026-12-17T20:00:00Z&to=2026-12-18T2
 }
 ```
 
-| Field                   |                                                                                                                                                                   |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `from`, `to`            | Required. RFC 3339 with an offset (`Z` or `+01:00`), `from` before `to`, at most 400 days apart.                                                                  |
-| `kinds`                 | Optional, comma-separated: `light`, `pump`. Left out or empty, every kind. A kind the unit doesn't have returns nothing and is left out of `kinds` in the answer. |
-| `events[].start`, `end` | The event's own times, not clipped to the window. `end` is `null` while it is still going.                                                                        |
-| `events[].level`        | The light's brightness, 0 to 1. A brightness change ends one event and starts the next.                                                                           |
-| `truncated`             | `true` when there were more than 2,000 events and the oldest were dropped.                                                                                        |
+| Field                   |                                                                                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `from`, `to`            | Required. RFC 3339 with an offset (`Z` or `+01:00`), `from` before `to`, at most 400 days apart.                                                                            |
+| `kinds`                 | Optional, comma-separated: `light`, `pump`, `top-up`. Left out or empty, every kind. A kind the unit doesn't have returns nothing and is left out of `kinds` in the answer. |
+| `events[].start`, `end` | The event's own times, not clipped to the window. `end` is `null` while it is still going.                                                                                  |
+| `events[].level`        | The light's brightness, 0 to 1. A brightness change ends one event and starts the next.                                                                                     |
+| `events[].label`        | On a `top-up`: `detected` when the EC readings showed it, `logged` when someone entered it in the tank log.                                                                 |
+| `truncated`             | `true` when there were more than 2,000 events and the oldest were dropped.                                                                                                  |
 
-Every event that overlaps the window is returned, ordered by `start`. Ignore
-kinds you don't know: `dose` and `top-up` are reserved. Over 2,000 events
+Every event that overlaps the window is returned, ordered by `start`. A
+`top-up` is a top-off from the tank log and has no length: its `end` is its
+`start`. Ignore kinds you don't know: `dose` is reserved. Over 2,000 events
 (about 7 weeks of a light that ramps at sunrise and sunset), the unit first
 joins each on-period's brightness steps into one event at its mean level, and
 only drops the oldest if that is still too many.
@@ -262,9 +295,53 @@ no light events from before the unit began recording them, and an event ends
 where the unit stopped watching. Ask when a chart needs it, not on a timer:
 nothing is pushed.
 
-## Connect the seedypod sensors box
+## Be told when the pump runs
 
-[seedypod/sensors](https://github.com/seedypod/sensors) is a standalone pH
+A watering changes the tank within seconds, and a device that reads once a
+minute sees little of it. A device can ask the unit to say when the pump
+runs, and read faster for that long. This is the one request the unit makes
+to a device ([ADR 0035](/developers/adr/0035-pump-run-hints/)).
+
+**To ask**, send `source.boost_port` in every readings batch: the port your
+device listens on.
+
+```json
+{ "source": { "interval_s": 60, "boost_port": 80 }, "readings": [] }
+```
+
+The unit remembers the port and the address the batch came from. A batch
+without the field stops it, so a device that no longer listens isn't told for
+longer than one interval.
+
+**What arrives**, at that address and port:
+
+```http
+POST /api/boost
+Content-Type: application/json
+
+{ "reason": "pump", "for_s": 900 }
+```
+
+`for_s` is how many seconds from now to keep reading fast, from 0 to 3600. A
+later message replaces an earlier one.
+
+| When                           | `for_s`                                                                                                       |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| The pump turns on              | The run's length plus 600 (ten minutes for the tank to mix). 900 when the unit doesn't know the run's length. |
+| The run ends, however it ended | 600                                                                                                           |
+
+Answer with any `2xx`. The unit waits 3 seconds, tries once more a second
+later, and then gives up until the next message: nothing on the unit depends
+on it. Treat it as a hint and no more: there is no token on it, so anything on
+your network could send one. The unit only tells an address on your own
+network, and never follows a redirect.
+
+Keep posting `source.interval_s` as the pace you read at normally, not the
+fast one: it sets how long a reading counts.
+
+## Connect the sensorpod box
+
+[seedypod/sensorpod](https://github.com/seedypod/sensorpod) is a standalone pH
 and EC box. It keeps its own history and page, posts its readings here, and
 asks here for the light's and pump's times to shade its own charts. Both use
 the one token.
@@ -313,11 +390,17 @@ Things particular to the box:
   for five minutes after, its readings are held back, so the sensor can go
   quiet on the unit for that long.
 - Its probes are calibrated on the box's own page, and the dates show here.
+- A box whose version reads faster during a watering asks to be told when the
+  pump runs by itself. Its row here then says where it is told.
 - It stores conductivity in mS/cm, as the unit does.
 
-The box's own documentation has the rest: its
-[configuration](https://github.com/seedypod/sensors/blob/dev/docs/configuration.md)
-and its [API](https://github.com/seedypod/sensors/blob/dev/docs/api.md).
+The box's own documentation has the rest:
+[Connecting to seedypod](https://github.com/seedypod/sensorpod/blob/dev/docs/seedypod.md),
+the same steps from the box's side with what it shows and its own
+troubleshooting; [Using the page](https://github.com/seedypod/sensorpod/blob/dev/docs/using-the-page.md),
+with calibration; its
+[configuration](https://github.com/seedypod/sensorpod/blob/dev/docs/configuration.md)
+and its [API](https://github.com/seedypod/sensorpod/blob/dev/docs/api.md).
 
 ## Troubleshooting
 
@@ -393,11 +476,12 @@ response with the token), `PATCH /api/external-sources/{id} {name}`,
 `DELETE /api/external-sources/{id}` (revoke), `POST /api/readings` and
 `GET /api/events`, all in `/api/openapi.json`. There is no MCP tool for
 making or revoking a source: like adding a probe, it's a person's decision.
-See [ADR 0033](/developers/adr/0033-external-readings/) and, for events,
-[ADR 0034](/developers/adr/0034-events/).
+See [ADR 0033](/developers/adr/0033-external-readings/), for events
+[ADR 0034](/developers/adr/0034-events/), and for the message a device gets when the
+pump runs [ADR 0035](/developers/adr/0035-pump-run-hints/).
 
 ---
 
-**Sources:** [ADR 0033: Readings from external sources](/developers/adr/0033-external-readings/) · [ADR 0034: Events for charts](/developers/adr/0034-events/) · [seedypod/sensors: the standalone pH and EC box](https://github.com/seedypod/sensors) · [src/components/Sensors/ExternalSources.tsx: the External sources list and its dialogs](https://github.com/seedypod/core/blob/dev/src/components/Sensors/ExternalSources.tsx) · [src/hardware/readings.ts: how a posted batch is checked and taken](https://github.com/seedypod/core/blob/dev/src/hardware/readings.ts) · [seedypod/sensors: configuration, the [[publishers]] and [[events]] blocks](https://github.com/seedypod/sensors/blob/dev/docs/configuration.md)
+**Sources:** [ADR 0033: Readings from external sources](/developers/adr/0033-external-readings/) · [ADR 0034: Events for charts](/developers/adr/0034-events/) · [ADR 0035: Telling a source when the pump runs](/developers/adr/0035-pump-run-hints/) · [ADR 0036: Recognising a top-off in the EC readings](/developers/adr/0036-top-off-detection/) · [seedypod/sensorpod: the standalone pH and EC box](https://github.com/seedypod/sensorpod) · [src/components/Sensors/ExternalSources.tsx: the External sources list and its dialogs](https://github.com/seedypod/core/blob/dev/src/components/Sensors/ExternalSources.tsx) · [src/hardware/readings.ts: how a posted batch is checked and taken](https://github.com/seedypod/core/blob/dev/src/hardware/readings.ts) · [seedypod/sensorpod: configuration, the [[publishers]] and [[events]] blocks](https://github.com/seedypod/sensorpod/blob/dev/docs/configuration.md)
 
-**Imported from** [`docs/EXTERNAL_SOURCES.md`](https://github.com/seedypod/core/blob/affab85e6a0ade3447a5349967ddfac7aabca8e7/docs/EXTERNAL_SOURCES.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/EXTERNAL_SOURCES.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/EXTERNAL_SOURCES.md) in seedypod/core. Edit it there, not here.

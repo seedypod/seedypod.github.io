@@ -13,7 +13,7 @@ Core's REST API is generated from its tRPC procedures by `trpc-to-openapi`, so i
 http://seedypod.local/api/openapi.json
 ```
 
-The reference below is rendered from a snapshot of that spec ([download `openapi.json`](/openapi.json)), generated from seedypod/core at commit [`19cfa6e`](https://github.com/seedypod/core/commit/19cfa6e29f05b94885105d8dd9b0e99d048bcb1c) by `openApiDocument()` in `src/server/openapi.ts`, the function the server's `/api/openapi.json` serves. When in doubt, the spec from your own unit wins.
+The reference below is rendered from a snapshot of that spec ([download `openapi.json`](/openapi.json)), generated from seedypod/core at commit [`208b0bb`](https://github.com/seedypod/core/commit/208b0bb0aca80c2619343780b15a9ca70c1e85cc) by `openApiDocument()` in `src/server/openapi.ts`, the function the server's `/api/openapi.json` serves. When in doubt, the spec from your own unit wins.
 
 ## Base URL and transport
 
@@ -54,6 +54,10 @@ curl --fail -X POST http://seedypod.local/api/pump/run-once \
   -H 'Content-Type: application/json' \
   -d '{"durationS":120}'
 ```
+
+## Garden activity and watering reports
+
+Use `GET /api/grow/activity` for recent changes. To follow one plant through moves, pass the `plantId` from a plant entry as a query parameter. For the last twelve scheduled pump runs and the current light reading, use `GET /api/schedules/receipts`. See [what each result means](/core/maintenance/#check-scheduled-watering-and-light).
 
 ## Endpoints
 

@@ -1,5 +1,14 @@
 ---
 title: 'Web UI tour'
+keywords:
+  [
+    'physical moves',
+    'record move',
+    'plant history',
+    'restart camera',
+    'calibrate cup',
+    'garden activity',
+  ]
 description: 'Every screen of the seedypod web UI, from the 3D tower on Home to the wall-display kiosk.'
 ---
 
@@ -52,6 +61,8 @@ The current grow cycle and its stage, the [grow protocol](/core/grow-cycle/#grow
 
 ### Plan
 
+To move a planted yCube, drag it to another position in the grid or tower, or choose **Review** on a suggested move. Check both pod numbers, move the yCubes and choose **Record move**. **Cancel** leaves the records alone. Two planned plants can trade places immediately. When applying a saved plan, review any moves, removals and replacements in the confirmation dialog.
+
 Plan the next planting. Pick plants from Gardyn's catalog (or **Add plant** for one it lacks) and the planner places them by light zone, around the pods already planted: high light in the centre, medium around it, low at the top and bottom. Click a planned pod for why it sits there. **3D** and **2D** switch views, and **Home · 30** and **Studio · 16** switch models. Below are a staggered sowing schedule, so harvests don't all land at once, and your saved plans: **Open** one to see it again, **Apply** to write it onto the pods. An agent can do the same over MCP, starting from a pasted seed order ([Plan from an order](/core/mcp/#plan-from-an-order)).
 
 <BrowserFrame
@@ -98,6 +109,8 @@ Rules that act on readings rather than the clock: notify you, set the light, run
 
 ### Cameras
 
+For a stalled camera, choose **Restart camera** on its card and confirm **Restart and capture**. See [how to restart one camera](/core/maintenance/#restart-one-camera) for hardware requirements.
+
 Have one camera? See [Gardyn Studio camera](/core/studio-camera/) for setup and support status.
 
 On a two-camera Home, this screen shows the latest still from the upper and lower cameras, each with **Capture now** (or **Capture both**), and a strip of the last two days' frames: drag to scrub, or press **Play** for a timelapse. Frames you've played are kept in the browser, so a replay doesn't download them again. Stills are taken automatically at the interval set in **Settings → Cameras** (60 minutes by default; 0 turns it off).
@@ -109,6 +122,8 @@ On a two-camera Home, this screen shows the latest still from the upper and lowe
 
 ### Analysis
 
+In **Edit boxes**, drag the dashed square to the cup opening or use Alt with the arrow keys. **Save boxes** keeps the cup position inside the larger plant crop. See [pod boxes](/core/analysis/#pod-boxes).
+
 How the camera analysers score each pod's leaf cover. One card shows the latest photos from both cameras, or one, with each analyser's result and **Pod bounds** to see or edit the box each pod is scored on. The analyser cards say how each one works, which is **primary** for growth trends, and **Re-run** to rescore the stored photos. A table of all 30 pods compares the analysers side by side, and **Export dataset** downloads the photos and scores. See [Capture analysis](/core/analysis/).
 
 <BrowserFrame
@@ -119,6 +134,8 @@ How the camera analysers score each pod's leaf cover. One card shows the latest 
 ## System
 
 ### Status
+
+Check [scheduled watering and light](/core/maintenance/#check-scheduled-watering-and-light) to see the last pump results and compare brightness with the scheduled target. In [Garden activity](/core/maintenance/#garden-activity-and-plant-history), select a plant to see its history across pod moves.
 
 The whole unit at a glance, live: a health ring with the checks that pass, core, hardware daemon, Wi-Fi, Home Assistant, SD card and uptime, any active alert, a timeline of today's light, water and air with the next scheduled job, and cards for the light, water and climate.
 
@@ -179,3 +196,5 @@ Sections down the side: unit name, timezone, the unit's location for [Auto light
   src="/media/core-kiosk.png"
   alt="Kiosk mode showing large tank, air, humidity, light and pump tiles"
 />
+
+[Web UI source at 208b0bb](https://github.com/seedypod/core/tree/208b0bb0aca80c2619343780b15a9ca70c1e85cc/src/components)

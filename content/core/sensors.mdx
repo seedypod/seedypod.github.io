@@ -60,12 +60,14 @@ Assistant; its history is kept. Built-in sensors can't be removed from the app
 
 An external source is a device off the unit that measures pH, EC or water
 temperature and posts the readings to it over your network: the
-[seedypod sensors box](https://github.com/seedypod/sensors), an ESPHome
+[sensorpod box](https://github.com/seedypod/sensorpod), an ESPHome
 probe, a Home Assistant automation. The unit shows them as if its own probe
 had read them.
 
 Register one under **Sensors** → **External sources** → **Add source**: name
-the device, then give it the address and the token the unit shows, once.
+the device, then give it the address and the token the unit shows, once. The
+sensorpod box's side of that is in its own guide,
+[Connecting to seedypod](https://github.com/seedypod/sensorpod/blob/dev/docs/seedypod.md).
 [External sources](/core/external-sources/) has the screen step by step, what a
 device sends, how long a reading counts, the chart against the light and the
 pump, connecting the sensors box, and troubleshooting.
@@ -83,6 +85,6 @@ The external sources' routes are listed in
 
 ---
 
-**Sources:** [ADR 0018: Runtime sensor inventory](/developers/adr/0018-runtime-sensor-inventory/) · [hald reference](/developers/hal/) · [ADR 0033: Readings from external sources](/developers/adr/0033-external-readings/) · [ADR 0034: Events for charts](/developers/adr/0034-events/) · [seedypod/sensors: the standalone pH and EC box](https://github.com/seedypod/sensors)
+**Sources:** [ADR 0018: Runtime sensor inventory](/developers/adr/0018-runtime-sensor-inventory/) · [hald reference](/developers/hal/) · [ADR 0033: Readings from external sources](/developers/adr/0033-external-readings/) · [ADR 0034: Events for charts](/developers/adr/0034-events/) · [seedypod/sensorpod: the standalone pH and EC box](https://github.com/seedypod/sensorpod)
 
-**Imported from** [`docs/SENSORS.md`](https://github.com/seedypod/core/blob/affab85e6a0ade3447a5349967ddfac7aabca8e7/docs/SENSORS.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/SENSORS.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/SENSORS.md) in seedypod/core. Edit it there, not here.
