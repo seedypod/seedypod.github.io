@@ -78,6 +78,14 @@ backtest and run log, then arm it. A starter is greyed out when the unit lacks
 its sensor ("no pH probe") or a rule of that name exists. The section goes away
 once you've added every one the unit can run.
 
+A top-off doesn't trip the pH and EC rules. When the EC readings show plain
+water going in, an average of pH or EC is unknown until the tank has mixed
+(10 to 45 minutes), so a rule on it skips, and its run log says
+`condition-unknown`. After that the average covers only the readings since,
+not the hour across the step ([ADR 0036](/developers/adr/0036-top-off-detection/)).
+This holds for any rule on an average, minimum or maximum of pH or EC. A
+backtest doesn't apply it.
+
 ## Backtest before you arm
 
 Every rule on the list carries a **standing 7-day backtest**, replayed in the
@@ -135,7 +143,7 @@ The log keeps 30 days.
   off, and the run log says so.
 - **Notifications clear themselves.** A rule's notification appears in
   **Alerts** and in the MCP `status` tool. It clears when the rule's condition
-  stops holding. With [notifications](https://github.com/seedypod/core/blob/affab85e6a0ade3447a5349967ddfac7aabca8e7/docs/NOTIFICATIONS.md) on, it also reaches
+  stops holding. With [notifications](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/NOTIFICATIONS.md) on, it also reaches
   your phone or webhook. The Home Assistant bridge only publishes grow
   reminders, so to get these in Home Assistant, point the webhook at an HA
   webhook trigger.
@@ -185,4 +193,4 @@ light at the moment.
 
 **Sources:** [ADR 0020: Autopilot — reactive automations](/developers/adr/0020-autopilot-reactive-automations/) · [ADR 0009: Pump safety guard](/developers/adr/0009-pump-safety-guard/) · [ADR 0014: Auto-dosing safety](/developers/adr/0014-auto-dosing-safety/)
 
-**Imported from** [`docs/AUTOPILOT.md`](https://github.com/seedypod/core/blob/affab85e6a0ade3447a5349967ddfac7aabca8e7/docs/AUTOPILOT.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/AUTOPILOT.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/AUTOPILOT.md) in seedypod/core. Edit it there, not here.

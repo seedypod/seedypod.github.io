@@ -108,6 +108,16 @@ test('docs search index paths and anchors resolve', async ({ page, request }) =>
   expect(index.base).toBe('https://seedypod.github.io')
   expect(index.pages.length).toBeGreaterThan(0)
   expect(index.pages.map((p) => p.path)).toContain('/getting-started/')
+  for (const [route, anchor] of [
+    ['/core/maintenance/', 'garden-activity-and-plant-history'],
+    ['/core/maintenance/', 'restart-one-camera'],
+    ['/core/schedules/', 'did-the-pump-run'],
+    ['/ios/', 'garden-alerts-and-watering-live-activity'],
+  ]) {
+    expect(index.pages.find((p) => p.path === route)?.headings.map((h) => h.anchor)).toContain(
+      anchor,
+    )
+  }
   for (const { path: route, headings } of index.pages.filter((p) => walked(p.path))) {
     expect((await page.goto(route))?.status(), route).toBe(200)
     const missing = await page.evaluate(

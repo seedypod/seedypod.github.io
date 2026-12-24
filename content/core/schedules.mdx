@@ -1,5 +1,14 @@
 ---
 title: 'Schedules'
+keywords:
+  [
+    'watering confirmation',
+    'pump receipts',
+    'missed watering',
+    'unconfirmed',
+    'retrying',
+    'stopped',
+  ]
 description: 'Auto light that follows the sun, light curves of your own, holds by hand, and watering from the grow protocol or your own schedules.'
 ---
 
@@ -9,7 +18,7 @@ import { Callout } from 'nextra/components'
 
 seedypod schedules the grow light and the pump. The light runs **Auto**, which follows the sun, or **light curves** of your own. Watering follows the [grow protocol](/core/grow-cycle/#grow-protocol)'s stages, or one of **Your schedules**. Everything runs on the unit's clock, in the timezone set in **Settings → Unit**, and can be limited to certain days of the week.
 
-This page describes core `8555939` on `dev`.
+This page describes [core `714af65`](https://github.com/seedypod/core/tree/714af656b5321d139e67458c155199436194d802/src/scheduler).
 
 ## Auto light
 
@@ -96,6 +105,10 @@ By default the [grow protocol](/core/grow-cycle/#grow-protocol) waters: each sta
 Using one of your schedules takes watering off the protocol. The card then reads **On your schedule**, and **Back to the protocol** hands watering back to the current stage. Cycles you change by hand (**Adjust the cycles**) show as **Your cycles · Edited**, and the protocol leaves them alone until you save them as a schedule or go back.
 
 A schedule saved over the API or MCP (`save_schedule`) can also carry a light preset. Using it then replaces the enabled light curves with that preset, so light and water change together.
+
+### Did the pump run?
+
+Check **Status → Watering and light**. A completed run reached the pump timer. An unconfirmed run has no matching hardware report, even if the schedule fired. Check the tower before deciding to water again. See [how to read each result](/core/maintenance/#check-scheduled-watering-and-light).
 
 ### Safety
 

@@ -1,7 +1,20 @@
 ---
 title: 'iPhone app'
 description: 'seedypod for iPhone: your Gardyn tower in 3D, with pods, light, water and alerts, straight from your own network.'
-keywords: ['ios', 'iphone', 'app', 'bonjour', 'demo mode', 'api key', 'xcode']
+keywords:
+  [
+    'ios',
+    'iphone',
+    'app',
+    'bonjour',
+    'demo mode',
+    'api key',
+    'xcode',
+    'garden alerts',
+    'local notifications',
+    'live activity',
+    'watering countdown',
+  ]
 ---
 
 import { Callout } from 'nextra/components'
@@ -69,6 +82,13 @@ Tap the tank or the **Tank** reading for the water sheet: the tank level, the di
 
 The bell at the top of Home opens Alerts: grow reminders and latched hardware faults from the unit. Swipe or long-press an alert to acknowledge it.
 
+### Garden alerts and watering Live Activity
+
+Connect to a unit and open **Settings → Local updates**. Both switches start off.
+
+- **Garden alerts** asks for notification permission. The first successful check establishes a baseline for this unit. Later checks notify you about new active alerts. The phone checks while the app is open and asks iOS for occasional background checks. It needs a connection to the unit. An alert can clear between checks, so open **Alerts** to check the tower directly.
+- **Watering Live Activity** shows an estimated countdown on the Lock Screen and, on supported phones, the Dynamic Island. Open seedypod during a pump run to start it. The estimate can outlast an early stop while the app is suspended. Reopen the app to verify the pump state.
+
 ### Settings
 
 The gear opens Settings: the unit's name and address, its model, board and unit id, the core and hardware daemon versions and whether the daemon is online. This is also where you enter an [API key](#api-key) and switch to another unit.
@@ -114,7 +134,7 @@ xcodegen generate
 open Seedypod.xcodeproj
 ```
 
-In Xcode, select the **Seedypod** scheme and an iPhone or simulator, then run it. To install on your own iPhone, choose your team under **Signing & Capabilities** for the Seedypod target; if Xcode says the bundle identifier is taken, change it to one of your own. In the simulator, demo mode works with nothing else running.
+In Xcode, select the **Seedypod** scheme and an iPhone or simulator, then run it. To install on your own iPhone, choose your team under **Signing & Capabilities** for both the Seedypod and Watering targets. If you change the app’s bundle identifier, give the extension the same identifier followed by `.watering`. In the simulator, demo mode works with nothing else running.
 
 To try the app against a real core without a Gardyn, run core on your Mac with the simulator (`pnpm dev`, see [Get started](/getting-started/#2-run-it-on-your-computer)) and type `<your Mac's IP>:3000` on the connect screen.
 
@@ -135,4 +155,4 @@ Core runs your schedules, Autopilot and reminders, and the hardware daemon appli
 
 ---
 
-**Source reference:** [seedypod/ios README](https://github.com/seedypod/ios/blob/db6746eba3718949943dcf99c98d42d6196bf4f2/README.md) · [Connect and discovery](https://github.com/seedypod/ios/blob/db6746eba3718949943dcf99c98d42d6196bf4f2/Seedypod/Views/ConnectView.swift) · [Light, water and alert sheets](https://github.com/seedypod/ios/blob/db6746eba3718949943dcf99c98d42d6196bf4f2/Seedypod/Views/Panels.swift) · [Core Bonjour advertising](https://github.com/seedypod/core/blob/14725df7d041e4e4f6952be842e5e1e24737ba48/src/network/mdns.ts) · [ADR-0017](/developers/adr/0017-ios-client/)
+**Source reference:** [seedypod/ios README](https://github.com/seedypod/ios/blob/c0fa34ac1d34572e1db1c819f817c988f30aa386/README.md) · [Connect and discovery](https://github.com/seedypod/ios/blob/c0fa34ac1d34572e1db1c819f817c988f30aa386/Seedypod/Views/ConnectView.swift) · [Light, water and alert sheets](https://github.com/seedypod/ios/blob/c0fa34ac1d34572e1db1c819f817c988f30aa386/Seedypod/Views/Panels.swift) · [Core Bonjour advertising](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/src/network/mdns.ts) · [ADR-0017](/developers/adr/0017-ios-client/)

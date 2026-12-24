@@ -20,7 +20,7 @@ pH climbs while the light is on and steps when the pump runs. A chart of pH or
 EC that doesn't show those times leaves the grower guessing which is which.
 
 Two things chart these readings: core's own Sensors screen, and the
-[seedypod/sensors](https://github.com/seedypod/sensors) box, which posts to
+[seedypod/sensorpod](https://github.com/seedypod/sensorpod) box, which posts to
 core (ADR 0033) and also draws its own charts. The box knows nothing about the
 light or the pump. Core does.
 
@@ -73,7 +73,7 @@ Authorization: Bearer <source token>
   `null` while it is still going. Times are UTC instants.
 - **Kinds:** `light` (the grow light is on) and `pump` (the pump is running).
   `dose` and `top-up` are reserved for later. A client ignores kinds it
-  doesn't know.
+  doesn't know. (`top-up` has since been built: see the amendment below.)
 - **`level`:** the light's brightness from 0 to 1. A brightness change while
   on ends one event and starts the next. The pump has none. **`label`** is an
   optional short text; core sends none yet.
@@ -93,6 +93,9 @@ Authorization: Bearer <source token>
   and pump change to every source would make core keep delivery state for
   devices that may be off, and a box that missed a push would have a hole it
   couldn't fill. A pull is stateless on core and repeatable.
+  [ADR 0035](/developers/adr/0035-pump-run-hints/) adds one push beside it, a hint that the
+  pump is running: that one has to be timely and may be lost, and this one
+  has to be complete and may be late.
 - **Plain REST and JSON, not tRPC or GraphQL.** tRPC is for core's own UI and
   the iOS app (ADR 0005), which share its types. A device is built in whatever
   it is built in, against an OpenAPI document, as `POST /api/readings` and
@@ -234,19 +237,28 @@ gaps too narrow to see are dropped or closed.
   hold, Autopilot), and the reserved kinds `dose` and `top-up`. Dosing waits
   for ADR 0014's hardware; top-ups could come from the tank log (ADR 0029).
 
+## Amendment 2026-12-19: the `top-up` kind
+
+`top-up` is served ([ADR 0036](/developers/adr/0036-top-off-detection/)). Each `top_off` in
+the tank log is an event of one instant: `end` equals `start`, and `label` is
+`"detected"` when the EC readings showed it or `"logged"` when a person or an
+agent entered it. An instant inside the window is returned though it has no
+length to overlap with. `kinds` left out now includes it. `dose` stays
+reserved.
+
 ## Implementation order
 
 1. `actuator_events`, the store and the Recorder, with the write-budget test.
 2. `GET /api/events`, the OpenAPI entry and `telemetry.events`; tests.
 3. Sensors → Water quality over time.
 4. [Adding a probe](/core/sensors/) covers the endpoint.
-5. seedypod/sensors reads it and shades its charts, then mark this ADR
+5. seedypod/sensorpod reads it and shades its charts, then mark this ADR
    accepted.
 
 **Authors**: @ng
 
 ---
 
-**Sources:** [ADR 0033: Readings from external sources (the tokens this reuses)](/developers/adr/0033-external-readings/) · [ADR 0021: SD card wear and fast recovery (the write budget)](/developers/adr/0021-sd-card-wear-and-recovery/) · [ADR 0020: Autopilot (who owns the light)](/developers/adr/0020-autopilot-reactive-automations/) · [ADR 0005: tRPC for core's own clients](/developers/adr/0005-trpc/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [seedypod/sensors: the standalone pH and EC box, the first consumer](https://github.com/seedypod/sensors)
+**Sources:** [ADR 0033: Readings from external sources (the tokens this reuses)](/developers/adr/0033-external-readings/) · [ADR 0021: SD card wear and fast recovery (the write budget)](/developers/adr/0021-sd-card-wear-and-recovery/) · [ADR 0020: Autopilot (who owns the light)](/developers/adr/0020-autopilot-reactive-automations/) · [ADR 0005: tRPC for core's own clients](/developers/adr/0005-trpc/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [seedypod/sensorpod: the standalone pH and EC box, the first consumer](https://github.com/seedypod/sensorpod)
 
-**Imported from** [`docs/adr/0034-events.md`](https://github.com/seedypod/core/blob/affab85e6a0ade3447a5349967ddfac7aabca8e7/docs/adr/0034-events.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/adr/0034-events.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/adr/0034-events.md) in seedypod/core. Edit it there, not here.
