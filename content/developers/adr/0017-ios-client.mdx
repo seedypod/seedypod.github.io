@@ -7,9 +7,7 @@ import { Callout } from 'nextra/components'
 
 # ADR 0017: iOS client — reuse sleepypod's transport, not its app
 
-<Callout type="warning">
-  Draft. Parts of this page describe behaviour not yet verified on a real Gardyn.
-</Callout>
+<Callout type="warning">Proposed. This decision hasn't been accepted yet, and may change.</Callout>
 
 **Status:** Proposed
 **Date:** 2026-10-31
@@ -58,10 +56,11 @@ is complete.
 ## Prerequisites in core (before the app)
 
 - **Done.** Advertise core over mDNS as `_seedypod._tcp` on its HTTP port, with TXT
-  `id` (unit), `v` (version) and `auth` (`1` when an API key is set).
+  `id` (unit), `v` (version) and `auth` (whether the app needs an API key:
+  always `0` since the key became MCP-only, ADR-0012).
   `src/network/mdns.ts` publishes it with ciao, the responder hap-nodejs
   already ships. `id` is hald's unit id, then `HAL_UNIT_ID`, then the
-  hostname. TXT is updated live when the API key or the unit id changes. The
+  hostname. TXT is updated live when the unit id changes. The
   instance name is the unit name in Settings, read at startup.
   `SEEDYPOD_MDNS=0` turns it off; it is also off under Vitest and when core
   binds only loopback. The Vercel demo is web-only and advertises nothing.
@@ -84,4 +83,4 @@ is complete.
 
 **Sources:** [sleepypod/ios (Networking/, Services/PodDiscovery.swift, Services/SensorStreamService.swift)](https://github.com/sleepypod/ios) · [ADR 0005: tRPC as the primary control plane](/developers/adr/0005-trpc/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/)
 
-**Imported from** [`docs/adr/0017-ios-client.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/adr/0017-ios-client.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/adr/0017-ios-client.md`](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/adr/0017-ios-client.md) in seedypod/core. Edit it there, not here.

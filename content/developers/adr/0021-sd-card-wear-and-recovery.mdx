@@ -338,7 +338,7 @@ Each phase ships on its own and is useful alone.
   paths. Its path overrides (for tests and the simulated bring-up) are
   ignored when it runs as root.
 - **Restore is a LAN route.** Like every other route (ADR-0012), restore is
-  open to the LAN unless an API key is set. A restored `hal.toml` brings its
+  open to the LAN. A restored `hal.toml` brings its
   `[limits]` with it, so a restore can change the pump limits within what
   `hald` accepts. Every pump run stays bounded and goes through `PumpGuard`.
 
@@ -417,4 +417,4 @@ single reliability gain available.
 
 **Sources:** [sleepypod ADR 0018: tmpfs for live RAW frames](https://github.com/sleepypod/core/blob/dev/docs/adr/0018-tmpfs-raw-frames.md) · [sleepypod journald helpers (RAM-only journal)](https://github.com/sleepypod/core/blob/dev/scripts/lib/journald-helpers) · [sleepypod: System → Storage (flash writes)](https://sleepypod.github.io/core/system/storage/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [ADR 0019: Pluggable capture analysis](/developers/adr/0019-pluggable-capture-analysis/) · [Maintenance](/core/maintenance/)
 
-**Imported from** [`docs/adr/0021-sd-card-wear-and-recovery.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/adr/0021-sd-card-wear-and-recovery.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/adr/0021-sd-card-wear-and-recovery.md`](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/adr/0021-sd-card-wear-and-recovery.md) in seedypod/core. Edit it there, not here.

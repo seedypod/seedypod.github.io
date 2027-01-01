@@ -60,7 +60,7 @@ export default function Home() {
             <BrowserFrame
               src="/media/core-home.webp"
               alt="seedypod web UI home screen: the tower in 3D under its lit grow light, on day 19 of a grow with 19 pods ready to harvest"
-              caption="The seedypod web UI with the demo's simulated tower. The same software runs on a real Gardyn 3.0."
+              caption="The seedypod web UI with the demo's simulated tower. The same software runs on real Gardyn 3.0 and 4.0 towers."
             />
           </div>
         </section>

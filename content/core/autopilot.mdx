@@ -7,10 +7,6 @@ import { Callout } from 'nextra/components'
 
 # Autopilot
 
-<Callout type="warning">
-  Draft. Parts of this page describe behaviour not yet verified on a real Gardyn.
-</Callout>
-
 Schedules act at set times. Autopilot rules act on what the unit **reads**:
 
 - "If the average pH over the last hour is above 6.5, run doser 1 for 5 seconds."
@@ -143,7 +139,7 @@ The log keeps 30 days.
   off, and the run log says so.
 - **Notifications clear themselves.** A rule's notification appears in
   **Alerts** and in the MCP `status` tool. It clears when the rule's condition
-  stops holding. With [notifications](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/NOTIFICATIONS.md) on, it also reaches
+  stops holding. With [notifications](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/NOTIFICATIONS.md) on, it also reaches
   your phone or webhook. The Home Assistant bridge only publishes grow
   reminders, so to get these in Home Assistant, point the webhook at an HA
   webhook trigger.
@@ -193,4 +189,4 @@ light at the moment.
 
 **Sources:** [ADR 0020: Autopilot — reactive automations](/developers/adr/0020-autopilot-reactive-automations/) · [ADR 0009: Pump safety guard](/developers/adr/0009-pump-safety-guard/) · [ADR 0014: Auto-dosing safety](/developers/adr/0014-auto-dosing-safety/)
 
-**Imported from** [`docs/AUTOPILOT.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/AUTOPILOT.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/AUTOPILOT.md`](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/AUTOPILOT.md) in seedypod/core. Edit it there, not here.

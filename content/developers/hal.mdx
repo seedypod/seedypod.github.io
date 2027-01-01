@@ -7,10 +7,6 @@ import { Callout } from 'nextra/components'
 
 # hald — the hardware daemon
 
-<Callout type="warning">
-  Draft. Parts of this page describe behaviour not yet verified on a real Gardyn.
-</Callout>
-
 `hald` is the one process that owns the Gardyn's pins and buses (ADR-0004).
 It publishes the HAL contract over MQTT, serves stills and a state snapshot
 over HTTP, announces itself over mDNS, and advertises itself to Home Assistant
@@ -87,6 +83,7 @@ prints every key with its default; the important ones:
 | `[[camera]]`     | `name`, `device`, `fallback`, `resolution`, `palette`, `skip_frames`                                                                        | upper `/dev/seedypod/camera-upper` (fallback `/dev/video0`), lower `/dev/seedypod/camera-lower` (fallback `/dev/video2`), 1280x960, MJPEG, 15 | See [Camera names](#camera-names)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `[[camera]]`     | `capture_attempts`, `capture_retry_ms`, `capture_timeout_s`, `inspect_frames`                                                               | 3, 1000, 15, true                                                                                                                             | See [Stills](#stills)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `[[camera]]`     | `full_resolution`, `full_capture_timeout_s`                                                                                                 | 2592x1944, 60                                                                                                                                 | See [Pod-ID stills](#pod-id-stills)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `[[camera]]`     | `rotate`                                                                                                                                    | 0                                                                                                                                             | Degrees to turn every saved still clockwise: 0, 90, 180 or 270, or `--check` fails. 90 on a Studio. See [Camera names](#camera-names)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ### Device list
 
@@ -381,6 +378,41 @@ On any other port it could be either one, so it stays unnamed and the alert says
 `one camera on the bus and no pins: pin it with --camera-rules`. If your unit is
 wired differently, a lone camera can take the wrong name, so run the marker check.
 
+The Pi's own port counts as a stock port too. A Studio has one camera and no hub:
+the camera sits straight on `1-1` (seen on a Studio 2.0, stock profile `hw_gm20`,
+camera `0c45:6366`), and it is pinned as `upper`. A Home's cameras are both behind
+the hub, so a camera on `1-1` is never the survivor of a pair.
+
+That pin is the one pin hald doesn't keep. A camera plugged straight into a Home's
+Pi, with the hub bypassed, gets it too. Once a camera shows up behind a hub, the
+port holds the hub, so the pin names nothing: it is dropped, and the cameras behind
+the hub are named as if it had never been made. If the only camera there is on a
+port that doesn't say which one it is, the pin still goes and nothing takes its
+place. That camera stays unnamed, and the alert asks for it to be pinned by hand,
+as for any lone camera off a stock port.
+
+Without a `[[camera]]` in `hal.toml`, hald still lists both cameras, and core keeps
+a `camera_missing` alert up for a `lower` that isn't there. On a one-camera unit,
+list the one camera. hald then reports only that camera (`caps.cameras`), and the
+capture loop, the Cameras page, HomeKit and Home Assistant all follow it:
+
+```toml
+[[camera]]
+name = "upper"
+device = "/dev/seedypod/camera-upper"
+fallback = "/dev/video0"
+rotate = 90        # 0, 90, 180 or 270, clockwise (fswebcam --rotate)
+```
+
+`rotate` is there because a Studio's camera is mounted on its side, and the stock
+firmware turns its photos by 90°. Only the saved still is turned. The raw frame
+that hald inspects is not. Restart `hald` and core after changing the list: HomeKit
+builds its accessories once, when core starts. If the Home app still lists a camera
+you removed, switch HomeKit off and on in Settings. A `camera_missing` alert that
+was up for the camera you removed clears when hald reports the new list to a running
+core, with periodic capture on or off. If core was restarted too, it clears with the
+first good still.
+
 ## State file
 
 `<state_dir>/sensors.json` holds the sensors added from the app (above).
@@ -573,8 +605,7 @@ It won't reboot:
   doses counted are Autopilot rules that dose, water or set the light at a time of day.
   If core can't be reached, or its clock isn't set yet, that counts as something
   due. `quiet_before_schedule_min = 0` doesn't ask. If core runs on another machine,
-  set `core_addr` to it; with an API key set there, that machine has to let this one
-  in, or it never reboots.
+  set `core_addr` to it.
 - During an update or a restore: `install`, `install-hal` and the restore helper
   each keep a file in `/run/seedypod-busy` while they run. It's in `/run`, so one that
   died mid-way is cleared by the next boot and can't hold reboots for good.
@@ -628,12 +659,14 @@ Everything here is tested on the simulator and against a local Mosquitto.
 On a real Gardyn 3.0 (Pi Zero W, from 2026-11-06), `hald --features hardware`
 ran with MQTT and its I²C sensors answered; the light's hardware PWM on GPIO18
 matched the commanded duty, fades ran smoothly, and the level held across
-`hald` restarts and reboots; both UVC cameras took stills. Still **unverified
-on a unit**, because its tank is empty: the pump driver, the INA219 pump-power
-calibration and dry-run detection, and the ultrasonic level against water. The
-[watchdog](#watchdog) and the pump-off script are tested against a fake notify
-socket and stub GPIO tools, not yet on a unit. The
-button is unverified too, and the cameras' USB hub comes up on only some boots
+`hald` restarts and reboots; both UVC cameras took stills. The pump has watered
+that tower on schedule since November, its current was traced wet and dry on
+2026-11-16 (0.93 A against 0.55–0.71 A), and the ultrasonic level follows the
+tank. seedypod is also validated on a Gardyn Home 4.0 (2026-12-31).
+
+Still unverified on a unit: the button, and recovery from a hang by the
+[watchdog](#watchdog) and the pump-off script, which are tested against a fake
+notify socket and stub GPIO tools. The cameras' USB hub comes up on only some boots
 ([handoff](/developers/handoff/#the-usb-hub-the-one-open-fault)). The
 [hardware map](/developers/hardware/) has the per-row status.
 
@@ -641,4 +674,4 @@ button is unverified too, and the cameras' USB hub comes up on only some boots
 
 **Sources:** [ADR 0007: HAL contract v1 (topic table is authoritative)](/developers/adr/0007-hal-contract/) · [ADR 0009: Pump safety guard and latched faults](/developers/adr/0009-pump-safety-guard/) · [Gardyn hardware map](/developers/hardware/) · [Home Assistant MQTT integration (discovery payload keys)](https://www.home-assistant.io/integrations/mqtt/)
 
-**Imported from** [`docs/hardware/hal.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/hardware/hal.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/hardware/hal.md`](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/hardware/hal.md) in seedypod/core. Edit it there, not here.

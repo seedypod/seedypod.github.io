@@ -7,9 +7,7 @@ import { Callout } from 'nextra/components'
 
 # ADR 0033: Readings from external sources
 
-<Callout type="warning">
-  Draft. Parts of this page describe behaviour not yet verified on a real Gardyn.
-</Callout>
+<Callout type="warning">Proposed. This decision hasn't been accepted yet, and may change.</Callout>
 
 **Status:** Proposed
 **Date:** 2026-12-17
@@ -28,7 +26,7 @@ that box, an ESPHome sensor, a Home Assistant automation or `curl`.
 
 Core already takes data from off-device sources the same way:
 `POST /api/analyses/results` (ADR 0019) authenticates with its own bearer
-token, ahead of the API-key guard.
+token.
 
 ## Decision
 
@@ -219,4 +217,4 @@ Decided in review (2026-12-18):
 
 **Sources:** [ADR 0025: Accessory sensor nodes (superseded)](/developers/adr/0025-accessory-sensor-nodes/) · [ADR 0018: Runtime sensor inventory](/developers/adr/0018-runtime-sensor-inventory/) · [ADR 0019: Pluggable capture analysis (the off-device ingest precedent)](/developers/adr/0019-pluggable-capture-analysis/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [seedypod/sensorpod: the standalone pH and EC box](https://github.com/seedypod/sensorpod)
 
-**Imported from** [`docs/adr/0033-external-readings.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/adr/0033-external-readings.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/adr/0033-external-readings.md`](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/adr/0033-external-readings.md) in seedypod/core. Edit it there, not here.

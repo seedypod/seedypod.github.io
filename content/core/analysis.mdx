@@ -7,10 +7,6 @@ import { Callout } from 'nextra/components'
 
 # Capture analysis
 
-<Callout type="warning">
-  Draft. Parts of this page describe behaviour not yet verified on a real Gardyn.
-</Callout>
-
 Every still the unit takes is scored per pod by one or more **analysers**.
 Each analyser says how much of each pod's crop looks like plant (the _green
 fraction_, 0–1), and the trend of that number drives the growing / stalled /
@@ -749,8 +745,7 @@ analysers, and can be made primary.
    node scripts/analysis-worker.mjs --id my-model --version 1 --limit 48
    ```
 
-   It reads `GET /api/captures` and the JPEGs (add `SEEDYPOD_API_KEY` if the
-   unit has an API key), scores each pod, and posts:
+   It reads `GET /api/captures` and the JPEGs, scores each pod, and posts:
 
    ```http
    POST /api/analyses/results
@@ -778,10 +773,10 @@ Rules the endpoint enforces:
   reported back under `skipped`.
 - **Size.** Up to 10,000 results and 5 MB per request.
 - **Token.** Ingest is off (404) while the token is empty. The token is
-  separate from the API key, which still guards every other endpoint.
+  separate from the API key, which is only for MCP clients.
 
 ---
 
 **Sources:** [ADR 0019: Pluggable capture analysis](/developers/adr/0019-pluggable-capture-analysis/) · [Privacy](/core/privacy/)
 
-**Imported from** [`docs/ANALYSIS.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/ANALYSIS.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/ANALYSIS.md`](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/ANALYSIS.md) in seedypod/core. Edit it there, not here.
