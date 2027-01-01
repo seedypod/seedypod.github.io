@@ -2,7 +2,7 @@
 
 Nextra + Next.js static export, served at https://seedypod.github.io/. Modeled on [sleepypod.github.io](https://github.com/sleepypod/sleepypod.github.io).
 
-seedypod is validated on a Gardyn Home 3.0 and 4.0. The pin map's readings are from the 3.0: the light, pump, water level, I²C sensors, over-temp line and cameras are verified; the button isn't yet. Pages must not present hardware behaviour that hasn't been probed on a unit as verified.
+seedypod is validated on a Gardyn Home 3.0 and 4.0. The pin map's readings are from the 3.0: the light, pump, water level, I²C sensors, over-temp line, cameras and the button's light switch are verified. Pages must not present hardware behaviour that hasn't been probed on a unit as verified.
 
 ## Develop
 
