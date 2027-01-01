@@ -7,9 +7,7 @@ import { Callout } from 'nextra/components'
 
 # ADR 0034: Events for charts
 
-<Callout type="warning">
-  Draft. Parts of this page describe behaviour not yet verified on a real Gardyn.
-</Callout>
+<Callout type="warning">Proposed. This decision hasn't been accepted yet, and may change.</Callout>
 
 **Status:** Proposed
 **Date:** 2026-12-18
@@ -108,7 +106,7 @@ Authorization: Bearer <source token>
 ### Auth
 
 The same per-source token an external source posts readings with (ADR 0033),
-sent as a bearer token. The route sits ahead of the API-key guard and CORS, as
+sent as a bearer token. The route sits ahead of CORS, as
 `POST /api/readings` does: no cookies, no CORS headers, and the API key neither
 helps nor is needed. A revoked source reads nothing more. The LAN trust model
 of ADR 0012 stands: the token travels in clear over plain HTTP.
@@ -261,4 +259,4 @@ reserved.
 
 **Sources:** [ADR 0033: Readings from external sources (the tokens this reuses)](/developers/adr/0033-external-readings/) · [ADR 0021: SD card wear and fast recovery (the write budget)](/developers/adr/0021-sd-card-wear-and-recovery/) · [ADR 0020: Autopilot (who owns the light)](/developers/adr/0020-autopilot-reactive-automations/) · [ADR 0005: tRPC for core's own clients](/developers/adr/0005-trpc/) · [ADR 0012: Deployment and trust model](/developers/adr/0012-deployment-and-trust/) · [seedypod/sensorpod: the standalone pH and EC box, the first consumer](https://github.com/seedypod/sensorpod)
 
-**Imported from** [`docs/adr/0034-events.md`](https://github.com/seedypod/core/blob/714af656b5321d139e67458c155199436194d802/docs/adr/0034-events.md) in seedypod/core. Edit it there, not here.
+**Imported from** [`docs/adr/0034-events.md`](https://github.com/seedypod/core/blob/f2a00601dc9f50efd8347b55c2d62d9a1bf421aa/docs/adr/0034-events.md) in seedypod/core. Edit it there, not here.

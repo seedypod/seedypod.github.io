@@ -148,6 +148,7 @@ function transformBody(from, body) {
 const yaml = (s) => JSON.stringify(s)
 
 const drafts = {
+  adr: "Proposed. This decision hasn't been accepted yet, and may change.",
   docs: 'Draft. Parts of this page describe behaviour not yet verified on a real Gardyn.',
   knowledge:
     'Draft. An agent compiled this note from the sources below; no human review is claimed.',
@@ -163,7 +164,7 @@ async function convert(from) {
   lines.push('---', '', "import { Callout } from 'nextra/components'", '')
   let content = transformBody(from, body)
   if (meta.status === 'draft') {
-    const callout = `<Callout type="warning">\n  ${drafts[bundle]}\n</Callout>`
+    const callout = `<Callout type="warning">\n  ${drafts[from.startsWith('docs/adr/') ? 'adr' : bundle]}\n</Callout>`
     // Place the callout directly under the H1.
     content = content.replace(/^(# .+\n)/m, `$1\n${callout}\n`)
     if (!content.includes(callout)) content = callout + '\n\n' + content
